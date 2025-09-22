@@ -287,3 +287,28 @@ function deleteValue(key) {
         }
     }
 }
+
+// One-time storage wipe for previous iodineGBA_ data namespace.
+// This clears all keys beginning with "iodineGBA_" exactly once, then sets a flag.
+function wipeIodineStorageOnce() {
+    try {
+        if (window.localStorage) {
+            var wipeFlagKey = "iodineGBA_WIPED_v1";
+            if (!window.localStorage.getItem(wipeFlagKey)) {
+                for (var index = window.localStorage.length - 1; index >= 0; --index) {
+                    var existingKey = window.localStorage.key(index);
+                    if (existingKey && existingKey.indexOf("iodineGBA_") === 0 && existingKey !== wipeFlagKey) {
+                        window.localStorage.removeItem(existingKey);
+                    }
+                }
+                window.localStorage.setItem(wipeFlagKey, "1");
+            }
+        }
+    }
+    catch (error) {
+        // Ignore errors to avoid breaking startup
+    }
+}
+
+// Execute the wipe check on script load.
+wipeIodineStorageOnce();
